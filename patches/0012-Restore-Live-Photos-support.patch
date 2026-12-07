@@ -4,9 +4,11 @@ Date: Wed, 25 Nov 2026 02:41:58 +0530
 Subject: [PATCH] Restore Live Photos support
 
 ---
- smali_classes3/Aa/a.smali                     | 223 +-----------------
- ...355\211\272\355\211\270\355\211\271.smali" |   2 +-
- 2 files changed, 3 insertions(+), 222 deletions(-)
+ .../compat/theme/custom/mm/top/TopBarUtils.smali |   2 +-
+ .../theme/custom/mm/top/TopConfigItemUtil.smali  |   2 +-
+ smali_classes3/Aa/a.smali                       | 223 +-----------------
+ ...355ºí¸í¹.smali"   |   2 +-
+ 4 files changed, 5 insertions(+), 224 deletions(-)
 
 diff --git a/smali_classes3/Aa/a.smali b/smali_classes3/Aa/a.smali
 index 72d8860..e304a7f 100644
@@ -258,6 +260,32 @@ index 8cf85d7..94a77e4 100644
  
      return p0
  .end method
+diff --git a/smali_classes2/com/android/camera2/compat/theme/custom/mm/top/TopBarUtils.smali b/smali_classes2/com/android/camera2/compat/theme/custom/mm/top/TopBarUtils.smali
+index 6c93e5d..a49c6da 100644
+--- a/smali_classes2/com/android/camera2/compat/theme/custom/mm/top/TopBarUtils.smali
++++ b/smali_classes2/com/android/camera2/compat/theme/custom/mm/top/TopBarUtils.smali
+@@ -7068,7 +7068,7 @@
+     goto :goto_0
+ 
+     :cond_0
+-    const/16 p1, 0x8
++    const/4 p1, 0x0
+ 
+     goto :goto_1
+ 
+diff --git a/smali_classes2/com/android/camera2/compat/theme/custom/mm/top/TopConfigItemUtil.smali b/smali_classes2/com/android/camera2/compat/theme/custom/mm/top/TopConfigItemUtil.smali
+index 75d452f..5606899 100644
+--- a/smali_classes2/com/android/camera2/compat/theme/custom/mm/top/TopConfigItemUtil.smali
++++ b/smali_classes2/com/android/camera2/compat/theme/custom/mm/top/TopConfigItemUtil.smali
+@@ -8713,7 +8713,7 @@
+     goto :goto_0
+ 
+     :cond_0
+-    const/16 v0, 0x8
++    const/4 v0, 0x0
+ 
+     goto :goto_1
+ 
 -- 
 2.56.0
 

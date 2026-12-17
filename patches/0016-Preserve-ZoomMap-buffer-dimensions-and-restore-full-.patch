@@ -1,0 +1,135 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: marcmyworld <moviesminister@gmail.com>
+Date: Thu, 17 Dec 2026 22:17:35 +0530
+Subject: [PATCH] Preserve ZoomMap buffer dimensions and restore full aspect
+ PiP
+
+Apply GRALLOC_USAGE_HW_CAMERA_WRITE | GRALLOC_USAGE_RENDERSCRIPT consumer usage bits via libzoommap_usage before creating the ZoomMap Surface so CameraService does not round its buffer dimensions, and restore Camera2Module.getZoomMapSurface() in full aspect ratio.
+---
+ .../android/camera/compat/ZoomMapUsage.smali  | 53 +++++++++++++++++++
+ .../android/camera/module/Camera2Module.smali | 34 +-----------
+ smali/k8/j.smali                              |  2 +
+ 3 files changed, 56 insertions(+), 33 deletions(-)
+ create mode 100644 smali/com/android/camera/compat/ZoomMapUsage.smali
+
+diff --git a/smali/com/android/camera/compat/ZoomMapUsage.smali b/smali/com/android/camera/compat/ZoomMapUsage.smali
+new file mode 100644
+index 0000000..14c5391
+--- /dev/null
++++ b/smali/com/android/camera/compat/ZoomMapUsage.smali
+@@ -0,0 +1,53 @@
++.class public final Lcom/android/camera/compat/ZoomMapUsage;
++.super Ljava/lang/Object;
++.source "SourceFile"
++
++
++.method static constructor <clinit>()V
++    .registers 3
++
++    :try_start_0
++    const-string/jumbo v0, "zoommap_usage"
++
++    invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
++    :try_end_5
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_5} :catch_6
++
++    return-void
++
++    :catch_6
++    move-exception v0
++
++    const-string v1, "ZoomMapUsage"
++
++    const-string v2, "Unable to load ZoomMap bridge"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    return-void
++.end method
++
++.method public static apply(Landroid/graphics/SurfaceTexture;)V
++    .registers 4
++
++    :try_start_0
++    invoke-static {p0}, Lcom/android/camera/compat/ZoomMapUsage;->setCameraOutputUsage(Landroid/graphics/SurfaceTexture;)I
++    :try_end_3
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_3} :catch_4
++
++    return-void
++
++    :catch_4
++    move-exception p0
++
++    const-string v0, "ZoomMapUsage"
++
++    const-string v1, "Unable to set ZoomMap usage"
++
++    invoke-static {v0, v1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    return-void
++.end method
++
++.method private static native setCameraOutputUsage(Landroid/graphics/SurfaceTexture;)I
++.end method
+diff --git a/smali/com/android/camera/module/Camera2Module.smali b/smali/com/android/camera/module/Camera2Module.smali
+index e3e1c50..971918b 100644
+--- a/smali/com/android/camera/module/Camera2Module.smali
++++ b/smali/com/android/camera/module/Camera2Module.smali
+@@ -3596,40 +3596,8 @@
+ .end method
+ 
+ .method private getZoomMapSurface()Landroid/view/Surface;
++    .locals 0
+-    .locals 2
+-
+-    iget v0, p0, Lcom/android/camera/module/l;->mModuleIndex:I
+-
+-    invoke-static {v0}, Lcom/android/camera/data/data/m;->u(I)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    if-eqz v0, :cond_normal
+-
+-    const-string v1, "19.5x9"
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-nez v1, :cond_ret_null
+-
+-    invoke-static {v0}, Lue/a;->b(Ljava/lang/String;)F
+-
+-    move-result v0
+-
+-    invoke-static {v0}, Lw2/b;->c0(F)Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_normal
+-
+-    :cond_ret_null
+-    const/4 p0, 0x0
+-
+-    return-object p0
+ 
+-    :cond_normal
+     iget-object p0, p0, Lcom/android/camera/module/Camera2Module;->mZoomMapController:Lk8/j;
+ 
+     if-eqz p0, :cond_0
+diff --git a/smali/k8/j.smali b/smali/k8/j.smali
+index 203b602..244c4a0 100644
+--- a/smali/k8/j.smali
++++ b/smali/k8/j.smali
+@@ -927,6 +927,8 @@
+ 
+     invoke-virtual {v0, v2, v3}, Landroid/graphics/SurfaceTexture;->setDefaultBufferSize(II)V
+ 
++    invoke-static {v0}, Lcom/android/camera/compat/ZoomMapUsage;->apply(Landroid/graphics/SurfaceTexture;)V
++
+     new-instance v0, Landroid/view/Surface;
+ 
+     iget-object v2, p0, Lk8/j;->a:Landroid/graphics/SurfaceTexture;
+-- 
+2.56.1
+

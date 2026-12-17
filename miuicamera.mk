@@ -14,6 +14,7 @@ PRODUCT_SOONG_NAMESPACES += \
 PRODUCT_PACKAGES += \
     default-permissions-miuicamera.xml \
     hiddenapi-package-allowlist-miuicamera.xml \
+    libzoommap_usage \
     privapp-permissions-miuicamera.xml \
     xiaomi-audiometadata
 

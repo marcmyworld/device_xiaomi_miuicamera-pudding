@@ -1,0 +1,25 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libzoommap_usage",
+    srcs: ["zoommap_usage.cpp"],
+    cflags: ["-Wno-inconsistent-missing-override"],
+    header_libs: [
+        "jni_headers",
+        "libhardware_headers",
+    ],
+    static_libs: [
+        "libguiflags",
+    ],
+    shared_libs: [
+        "libandroid_runtime",
+        "libgui",
+        "liblog",
+        "libnativedisplay",
+        "libui",
+        "libutils",
+    ],
+}

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: marcmyworld <moviesminister@gmail.com>
+Date: Thu, 17 Dec 2026 22:17:35 +0530
+Subject: [PATCH] Use Qualcomm super buffers for high-speed capture
+
+Invert the Lra/c;->j device check in l8/V.smali so Qualcomm super-buffer mode is enabled for high-speed capture paths.
+---
+ smali/l8/V.smali | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/smali/l8/V.smali b/smali/l8/V.smali
+index 950eac7..5a0f1f5 100644
+--- a/smali/l8/V.smali
++++ b/smali/l8/V.smali
+@@ -11577,7 +11577,7 @@
+ 
+     sget-boolean v0, Lra/c;->j:Z
+ 
+-    if-eqz v0, :cond_1
++    if-nez v0, :cond_1
+ 
+     iget-object v0, p0, Ll8/V;->w:Landroid/hardware/camera2/CameraCaptureSession;
+ 
+@@ -23623,7 +23623,7 @@
+ 
+     sget-boolean v6, Lra/c;->j:Z
+ 
+-    if-eqz v6, :cond_5
++    if-nez v6, :cond_5
+ 
+     iget-object v6, p0, Ll8/V;->F:Ll8/I;
+ 
+-- 
+2.56.1
+

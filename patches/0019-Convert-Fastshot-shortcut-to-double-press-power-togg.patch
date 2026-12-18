@@ -1,0 +1,207 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: marcmyworld <moviesminister@gmail.com>
+Date: Sat, 19 Dec 2026 00:30:00 +0530
+Subject: [PATCH] Convert Fastshot shortcut to double-press power toggle
+
+Replace the stale Lock screen shortcut on pref_street_shot with an in-app
+CheckBoxPreference toggle and translate AOSP power double-tap launch source
+(1) to launch_camera_and_take_photo when enabled.
+---
+diff --git a/smali/com/android/camera/fragment/settings/CameraCapturePreferenceFragment.smali b/smali/com/android/camera/fragment/settings/CameraCapturePreferenceFragment.smali
+--- a/smali/com/android/camera/fragment/settings/CameraCapturePreferenceFragment.smali
++++ b/smali/com/android/camera/fragment/settings/CameraCapturePreferenceFragment.smali
+@@ -1206,7 +1206,7 @@
+ .end method
+ 
+ .method public addStreetShotPreference()V
+-    .locals 4
++    .locals 6
+ 
+     const-string v0, "category_street_shot_setting"
+ 
+@@ -1236,13 +1236,21 @@
+ 
+     if-eqz v1, :cond_0
+ 
+-    const v1, 0x7f1412c0
++    move-object v1, v0
+ 
+     const-string v2, "pref_street_shot"
+ 
+-    const v3, 0x7f140b2f
++    const/4 v3, 0x0
++
++    const v4, 0x7f140b2f
++
++    const-string v5, "Double-press power button to open Fastshot and take a photo"
++
++    move-object v0, p0
+ 
+-    invoke-virtual {p0, v0, v2, v3, v1}, Lcom/android/camera/fragment/settings/b;->addPreference(Landroidx/preference/PreferenceGroup;Ljava/lang/String;II)V
++    invoke-virtual/range {v0 .. v5}, Lcom/android/camera/fragment/settings/b;->addCheckBoxPreference(Landroidx/preference/PreferenceGroup;Ljava/lang/String;ZILjava/lang/String;)Landroidx/preference/CheckBoxPreference;
++
++    move-object v0, v1
+ 
+     :cond_0
+     invoke-virtual {p0, v0}, Lcom/android/camera/fragment/settings/CameraPreferenceFragment;->hideCategoryIfGroupEmpty(Landroidx/preference/PreferenceCategory;)V
+@@ -1702,82 +1710,7 @@
+     return v1
+ 
+     :pswitch_5
+-    const-string p1, "attr_snap_enable"
+-
+-    const-string p2, "on"
+-
+-    invoke-static {p2, p1}, LQ6/a;->d(Ljava/lang/Object;Ljava/lang/String;)V
+-
+-    invoke-static {}, Li9/g;->c()Z
+-
+-    move-result p1
+-
+-    if-eqz p1, :cond_c
+-
+-    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/l;
+-
+-    move-result-object v3
+-
+-    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/l;
+-
+-    move-result-object p1
+-
+-    const p2, 0x7f1407da
+-
+-    invoke-virtual {p1, p2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+-
+-    move-result-object v5
+-
+-    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/l;
+-
+-    move-result-object p1
+-
+-    const p2, 0x7f140968
+-
+-    invoke-virtual {p1, p2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+-
+-    move-result-object v6
+-
+-    new-instance v7, LB1/i2;
+-
+-    invoke-direct {v7, p0, v0}, LB1/i2;-><init>(Ljava/lang/Object;I)V
+-
+-    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/l;
+-
+-    move-result-object p1
+-
+-    const p2, 0x7f14060b
+-
+-    invoke-virtual {p1, p2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+-
+-    move-result-object v10
+-
+-    new-instance v11, LB1/I3;
+-
+-    const/16 p1, 0xf
+-
+-    invoke-direct {v11, p0, p1}, LB1/I3;-><init>(Ljava/lang/Object;I)V
+-
+-    const/4 v8, 0x0
+-
+-    const/4 v9, 0x0
+-
+-    const/4 v4, 0x0
+-
+-    invoke-static/range {v3 .. v11}, Lff/t;->b(Landroid/content/Context;Ljava/lang/String;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/Runnable;Ljava/lang/CharSequence;Ljava/lang/Runnable;Ljava/lang/String;Ljava/lang/Runnable;)Lmiuix/appcompat/app/j;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Lcom/android/camera/fragment/settings/CameraCapturePreferenceFragment;->mPermissionNotAskDialog:Lmiuix/appcompat/app/j;
+-
+-    invoke-virtual {p1, v1}, Lmiuix/appcompat/app/j;->setCanceledOnTouchOutside(Z)V
+-
+-    return v2
+-
+-    :cond_c
+-    invoke-virtual {p0}, Lcom/android/camera/fragment/settings/CameraCapturePreferenceFragment;->startQuickShotSettingActivity()V
+-
+-    return v2
++    return v1
+ 
+     :pswitch_6
+     const-class p1, Lcom/android/camera/fragment/settings/capture/SmartGuideFragment;
+@@ -1917,19 +1850,6 @@
+     :cond_4
+     iget-object v0, p0, Lcom/android/camera/fragment/settings/b;->mPreferenceGroup:Landroidx/preference/PreferenceScreen;
+ 
+-    const-string v1, "pref_street_shot"
+-
+-    invoke-virtual {v0, v1}, Landroidx/preference/PreferenceGroup;->Q(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
+-
+-    move-result-object v0
+-
+-    if-eqz v0, :cond_5
+-
+-    iput-object p0, v0, Landroidx/preference/Preference;->f:Landroidx/preference/Preference$d;
+-
+-    :cond_5
+-    iget-object v0, p0, Lcom/android/camera/fragment/settings/b;->mPreferenceGroup:Landroidx/preference/PreferenceScreen;
+-
+     const-string v1, "pref_camera_auto_fallback"
+ 
+     invoke-virtual {v0, v1}, Landroidx/preference/PreferenceGroup;->Q(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
+diff --git a/smali_classes5/ff/f.smali b/smali_classes5/ff/f.smali
+--- a/smali_classes5/ff/f.smali
++++ b/smali_classes5/ff/f.smali
+@@ -2008,6 +2008,53 @@
+ .method public final x(Landroid/content/Intent;)V
+     .locals 6
+ 
++    if-eqz p1, :cond_fastshot_skip
++
++    const-string v0, "com.android.systemui.camera_launch_source"
++
++    invoke-virtual {p1}, Landroid/content/Intent;->getExtras()Landroid/os/Bundle;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_fastshot_skip
++
++    invoke-virtual {v1, v0}, Landroid/os/BaseBundle;->get(Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v1
++
++    instance-of v2, v1, Ljava/lang/Integer;
++
++    if-eqz v2, :cond_fastshot_skip
++
++    check-cast v1, Ljava/lang/Integer;
++
++    invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
++
++    move-result v1
++
++    const/4 v2, 0x1
++
++    if-ne v1, v2, :cond_fastshot_skip
++
++    invoke-static {}, Lb2/a;->g()Lg2/O;
++
++    move-result-object v1
++
++    const-string v2, "pref_street_shot"
++
++    const/4 v3, 0x0
++
++    invoke-virtual {v1, v2, v3}, LUc/a;->g(Ljava/lang/String;Z)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_fastshot_skip
++
++    const-string v1, "launch_camera_and_take_photo"
++
++    invoke-virtual {p1, v0, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
++
++    :cond_fastshot_skip
+     iput-object p1, p0, Lff/f;->a:Landroid/content/Intent;
+ 
+     invoke-static {p1}, Lff/f;->w(Landroid/content/Intent;)Landroid/net/Uri;
